@@ -1,6 +1,6 @@
 # md_rewriter: o que foi melhorado em relação ao original
 
-**Idiomas:** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
+**Idiomas:** [Português (Brasil)](pt-BR.md) · [English](en.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
 O projeto original (`Epicjoy/md_rewriter`, publicado em 2025-10-10) tinha o projeto da placa, o firmware 1.0 (Keil / CubeMX), um aplicativo Qt, pouca documentação e nenhum teste. Este projeto (2026-10-31 a 2026-11-14) mantém a placa, a licença e o comportamento de fábrica, e melhora tudo o que está em volta e dentro dela.
 

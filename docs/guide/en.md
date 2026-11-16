@@ -1,6 +1,6 @@
 # MD Rewriter: step-by-step guide, from the box to your first game
 
-**Languages:** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
+**Languages:** [Português (Brasil)](pt-BR.md) · [English](en.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
 What is improved over the original project: [improvements/en.md](../improvements/en.md).
 

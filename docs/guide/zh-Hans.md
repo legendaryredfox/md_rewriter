@@ -1,6 +1,6 @@
 # MD Rewriter：从开箱到第一个游戏的分步指南
 
-**语言：** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
+**语言：** [Português (Brasil)](pt-BR.md) · [English](en.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
 相对原版项目的改进：[improvements/zh-Hans.md](../improvements/zh-Hans.md)。
 

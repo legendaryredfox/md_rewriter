@@ -1,6 +1,6 @@
 # md_rewriter：相对原版的改进
 
-**语言：** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
+**语言：** [Português (Brasil)](pt-BR.md) · [English](en.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
 原版项目（`Epicjoy/md_rewriter`，2025-10-10 发布）包含电路板设计、固件 1.0（Keil / CubeMX）、一个 Qt 程序、很少的文档，没有任何测试。本项目（2026-10-31 至 2026-11-14）保留电路板、许可证和出厂行为，并改进了它周围和内部的一切。
 

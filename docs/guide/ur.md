@@ -1,6 +1,6 @@
 # MD Rewriter: ڈبے سے پہلے گیم تک، قدم بہ قدم گائیڈ
 
-**زبانیں:** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
+**زبانیں:** [Português (Brasil)](pt-BR.md) · [English](en.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
 اصل پروجیکٹ کے مقابلے میں بہتری: [improvements/ur.md](../improvements/ur.md)۔
 

@@ -1,6 +1,6 @@
 # MD Rewriter: пошаговое руководство, от коробки до первой игры
 
-**Языки:** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
+**Языки:** [Português (Brasil)](pt-BR.md) · [English](en.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
 Что улучшено по сравнению с оригинальным проектом: [improvements/ru.md](../improvements/ru.md).
 

@@ -1,6 +1,6 @@
 # md_rewriter: what is improved over the original
 
-**Languages:** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
+**Languages:** [Português (Brasil)](pt-BR.md) · [English](en.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
 The original project (`Epicjoy/md_rewriter`, published 2025-10-10) had the board design, firmware 1.0 (Keil / CubeMX), a Qt application, little documentation and no tests. This project (2026-10-31 to 2026-11-14) keeps the board, the licence and the factory behaviour, and improves everything around and inside it.
 

@@ -1,6 +1,6 @@
 # MD Rewriter: डिब्बे से पहले गेम तक, चरण-दर-चरण गाइड
 
-**भाषाएँ:** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
+**भाषाएँ:** [Português (Brasil)](pt-BR.md) · [English](en.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
 मूल प्रोजेक्ट की तुलना में सुधार: [improvements/hi.md](../improvements/hi.md)।
 
