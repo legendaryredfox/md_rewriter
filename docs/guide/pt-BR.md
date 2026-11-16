@@ -2,6 +2,8 @@
 
 **Idiomas:** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
+O que foi melhorado em relação ao projeto original: [improvements/pt-BR.md](../improvements/pt-BR.md).
+
 Para quem acabou de receber a placa MD Rewriter e sabe pouco de eletrônica. Tudo aqui foi feito numa unidade real em 13/11/2026; os resultados estão na seção 9. Se algo não bater com o que você vê, pare e leia a seção 10 antes de continuar.
 
 **Resumo.** A placa funciona de fábrica com o firmware 1.0 (sem solda). O firmware 1.1 é opcional: grava cartuchos flash corretamente de uma vez e reconhece mais chips, mas instalá-lo exige soldar um pequeno conector na placa, ter um gravador ST-Link V2 e cerca de uma hora. **Os cartuchos flash da família KY / FlashKit guardam no máximo 2 MiB de jogo (seção 8).**

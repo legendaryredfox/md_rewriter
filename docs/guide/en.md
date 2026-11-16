@@ -2,6 +2,8 @@
 
 **Languages:** [English](en.md) · [Português (Brasil)](pt-BR.md) · [Русский](ru.md) · [简体中文](zh-Hans.md) · [हिन्दी](hi.md) · [اردو](ur.md)
 
+What is improved over the original project: [improvements/en.md](../improvements/en.md).
+
 For people who just received the MD Rewriter board and know little about electronics. Everything here was done on a real unit on 2026-11-13; the results are in section 9. If something does not match what you see, stop and read section 10 before you go on.
 
 **Short version.** The board works out of the box with the factory firmware 1.0 (no soldering needed). Firmware 1.1 is optional: it writes flash cartridges correctly in one pass and names more chips, but installing it needs a small header soldered to the board, an ST-Link V2 programmer and about an hour. **Flash cartridges of the KY / FlashKit family hold at most 2 MiB of game (section 8).**

@@ -40,6 +40,21 @@ Gostou do projeto? Apoie: [Buy Me a Coffee](https://buymeacoffee.com/legendaryre
 
 ![Janela principal](docs/images/ui-main.png)
 
+## Melhorias em relação ao original
+
+O original (`Epicjoy/md_rewriter`) tinha a placa, o firmware 1.0, um aplicativo e pouca documentação. Este projeto acrescenta:
+
+- **Aplicativo reescrito em camadas**: ROM de qualquer tamanho par, conversão `.smd`, conferência por leitura de volta depois de gravar, nome do chip, botão Cancelar, avisos antes de operações destrutivas, tema claro ou escuro e guia embutido (F1).
+- **Linha de comando `mdrewriter-cli`** com saída `--json`, códigos de saída fixos e `--yes` obrigatório para gravar ou apagar.
+- **Firmware 1.1** (compila com GCC e `make`): grava o S29GL064N corretamente em uma só passada (o 1.0 gravava só uma palavra sim, outra não), apaga em setores de 8 KiB, nomeia mais chips e prepara leituras e gravações de 8 MiB.
+- **Cerca de 150 testes automáticos**, testes do firmware real contra um modelo de chip flash e uma suíte de bancada somente leitura.
+- **Ferramentas**: SWD com backup e verificação, reparo de cartuchos gravados pelo firmware 1.0, pacote `.deb`.
+- **Documentação em seis idiomas** (português, inglês, russo, chinês, hindi e urdu): este README e o guia passo a passo, mais protocolo, CLI, suporte a cartuchos e resultados de bancada.
+- **Descobertas na unidade real**: o chip é um STM32F103xE, não há atualização por USB, e os cartuchos flash KY / FlashKit comportam no máximo 2 MiB.
+- **O que não mudou**: a placa é a V1.0; vários chips extras só passaram em testes no PC.
+
+Lista completa, com o que foi testado na unidade e o que não foi: [docs/improvements/pt-BR.md](docs/improvements/pt-BR.md).
+
 ## Instalação do aplicativo
 
 ### Linux (testado no Linux Mint 22 com Qt 6.4)
@@ -262,6 +277,21 @@ Licença [MIT](LICENSE). O código de terceiros em `legacy_firmware/Drivers` e `
 
 ![Главное окно](docs/images/ui-main.png)
 
+## Что улучшено по сравнению с оригиналом
+
+В оригинале (`Epicjoy/md_rewriter`) были плата, прошивка 1.0, программа и мало документации. Этот проект добавляет:
+
+- **Программа переписана по слоям**: ROM любого чётного размера, конвертация `.smd`, проверка чтением после записи, название микросхемы, кнопка «Отмена», предупреждения перед разрушающими операциями, светлая или тёмная тема и встроенное руководство (F1).
+- **Командная строка `mdrewriter-cli`** с выводом `--json`, фиксированными кодами возврата и обязательным `--yes` для записи и стирания.
+- **Прошивка 1.1** (собирается GCC и `make`): правильно записывает S29GL064N за один проход (1.0 писала только каждое второе слово), стирает секторами по 8 КиБ, называет больше микросхем и готовит чтение и запись 8 МиБ.
+- **Около 150 автоматических тестов**, тесты настоящей прошивки против модели flash-микросхемы и стендовый набор только для чтения.
+- **Инструменты**: SWD с резервной копией и проверкой, починка картриджей, записанных прошивкой 1.0, пакет `.deb`.
+- **Документация на шести языках** (португальский, английский, русский, китайский, хинди и урду): этот README и пошаговое руководство, а также протокол, CLI, поддержка картриджей и результаты стенда.
+- **Находки на настоящем экземпляре**: микросхема STM32F103xE, обновления по USB нет, а flash-картриджи KY / FlashKit вмещают не больше 2 МиБ.
+- **Что не изменилось**: плата прежняя, V1.0; ряд дополнительных микросхем проверен только тестами на ПК.
+
+Полный список с отметками, что проверено на экземпляре, а что нет: [docs/improvements/ru.md](docs/improvements/ru.md).
+
 ## Установка программы
 
 ### Linux (проверено на Linux Mint 22 с Qt 6.4)
@@ -481,6 +511,21 @@ Epicjoy 官方速卖通店铺：[购买](https://s.click.aliexpress.com/e/_c314U
 - 开源。
 
 ![主窗口](docs/images/ui-main.png)
+
+## 相对原版的改进
+
+原版（`Epicjoy/md_rewriter`）只有电路板、固件 1.0、一个程序和很少的文档。本项目增加了：
+
+- **程序按层次重写**：任意偶数大小的 ROM、`.smd` 转换、写入后读回校验、芯片名称、“取消”按钮、破坏性操作前的警告、浅色或深色主题和内置指南（F1）。
+- **命令行 `mdrewriter-cli`**：支持 `--json` 输出、固定退出码，写入或擦除必须带 `--yes`。
+- **固件 1.1**（用 GCC 和 `make` 编译）：一次就能正确写入 S29GL064N（1.0 只写入每隔一个字）、按 8 KiB 扇区擦除、识别更多芯片，并为 8 MiB 读写做好准备。
+- **约 150 个自动测试**、针对闪存芯片模型的真实固件测试，以及只读台架测试套件。
+- **工具**：带备份和校验的 SWD 脚本、修复被固件 1.0 写坏的卡带、`.deb` 安装包。
+- **六种语言的文档**（葡萄牙语、英语、俄语、中文、印地语和乌尔都语）：本 README 和分步指南，以及协议、命令行、卡带支持和台架结果。
+- **在真实设备上的发现**：芯片是 STM32F103xE，没有 USB 更新，KY / FlashKit 闪存卡带最多容纳 2 MiB。
+- **没有改变的**：电路板仍是 V1.0；一些额外的芯片只通过了电脑上的测试。
+
+完整列表（包括哪些在设备上测试过、哪些没有）：[docs/improvements/zh-Hans.md](docs/improvements/zh-Hans.md)。
 
 ## 安装软件
 
@@ -702,6 +747,21 @@ Like the project? Support it: [Buy Me a Coffee](https://buymeacoffee.com/legenda
 
 ![Main window](docs/images/ui-main.png)
 
+## Improvements over the original
+
+The original (`Epicjoy/md_rewriter`) had the board, firmware 1.0, an application and little documentation. This project adds:
+
+- **Application rebuilt in layers**: ROM of any even size, `.smd` conversion, read-back verification after writing, chip name, Cancel button, warnings before destructive operations, light or dark theme and a built-in guide (F1).
+- **Command line `mdrewriter-cli`** with `--json` output, fixed exit codes and a mandatory `--yes` to write or erase.
+- **Firmware 1.1** (builds with GCC and `make`): writes the S29GL064N correctly in one pass (1.0 wrote only every other word), erases in 8 KiB sectors, names more chips and prepares 8 MiB reads and writes.
+- **About 150 automated tests**, tests of the real firmware against a flash chip model and a read-only bench suite.
+- **Tools**: SWD with backup and verification, a repair tool for cartridges written by firmware 1.0, a `.deb` package.
+- **Documentation in six languages** (Portuguese, English, Russian, Chinese, Hindi and Urdu): this README and the step-by-step guide, plus protocol, CLI, cartridge support and bench results.
+- **Findings on the real unit**: the chip is an STM32F103xE, there is no USB update, and KY / FlashKit flash cartridges hold at most 2 MiB.
+- **What did not change**: the board is still V1.0; several extra chips have only passed PC tests.
+
+Full list, with what was tested on the unit and what was not: [docs/improvements/en.md](docs/improvements/en.md).
+
 ## Installing the application
 
 ### Linux (tested on Linux Mint 22 with Qt 6.4)
@@ -922,6 +982,21 @@ Epicjoy का आधिकारिक AliExpress स्टोर: [अभी �
 
 ![मुख्य विंडो](docs/images/ui-main.png)
 
+## मूल प्रोजेक्ट की तुलना में सुधार
+
+मूल प्रोजेक्ट (`Epicjoy/md_rewriter`) में बोर्ड, फ़र्मवेयर 1.0, एक प्रोग्राम और कम दस्तावेज़ थे। यह प्रोजेक्ट जोड़ता है:
+
+- **परतों में दोबारा लिखा प्रोग्राम**: किसी भी सम आकार का ROM, `.smd` रूपांतरण, लिखने के बाद वापस पढ़कर जाँच, चिप का नाम, रद्द करने का बटन, नुकसानदेह ऑपरेशन से पहले चेतावनी, हल्की या गहरी थीम और बिल्ट-इन गाइड (F1)।
+- **कमांड लाइन `mdrewriter-cli`**: `--json` आउटपुट, तय निकास कोड, और लिखने या मिटाने के लिए `--yes` अनिवार्य।
+- **फ़र्मवेयर 1.1** (GCC और `make` से बनता है): S29GL064N को एक ही पास में सही लिखता है (1.0 हर दूसरा शब्द ही लिखता था), 8 KiB सेक्टर में मिटाता है, ज़्यादा चिप के नाम बताता है और 8 MiB पढ़ने-लिखने की तैयारी करता है।
+- **लगभग 150 स्वचालित टेस्ट**, फ़्लैश चिप मॉडल के विरुद्ध असली फ़र्मवेयर के टेस्ट और केवल पढ़ने वाला बेंच सूट।
+- **टूल**: बैकअप और जाँच के साथ SWD, फ़र्मवेयर 1.0 से लिखे कार्ट्रिज की मरम्मत, `.deb` पैकेज।
+- **छह भाषाओं में दस्तावेज़** (पुर्तगाली, अंग्रेज़ी, रूसी, चीनी, हिन्दी और उर्दू): यह README और चरण-दर-चरण गाइड, साथ में प्रोटोकॉल, CLI, कार्ट्रिज समर्थन और बेंच के नतीजे।
+- **असली यूनिट पर मिली बातें**: चिप STM32F103xE है, USB से अपडेट नहीं है, और KY / FlashKit फ़्लैश कार्ट्रिज में अधिकतम 2 MiB आता है।
+- **जो नहीं बदला**: बोर्ड अब भी V1.0 है; कई अतिरिक्त चिप केवल PC के टेस्ट में पास हुई हैं।
+
+पूरी सूची, यह बताते हुए कि यूनिट पर क्या टेस्ट हुआ और क्या नहीं: [docs/improvements/hi.md](docs/improvements/hi.md)।
+
 ## एप्लिकेशन इंस्टॉल करना
 
 ### Linux (Linux Mint 22 और Qt 6.4 पर टेस्टेड)
@@ -1141,6 +1216,21 @@ Epicjoy کا سرکاری AliExpress سٹور: [ابھی خریدیں](https://s
 - اوپن سورس۔
 
 ![مرکزی ونڈو](docs/images/ui-main.png)
+
+## اصل پروجیکٹ کے مقابلے میں بہتری
+
+اصل پروجیکٹ (`Epicjoy/md_rewriter`) میں بورڈ، فرم ویئر 1.0، ایک پروگرام اور کم دستاویزات تھیں۔ یہ پروجیکٹ اضافہ کرتا ہے:
+
+- **تہوں میں دوبارہ لکھا گیا پروگرام**: کسی بھی جفت سائز کا ROM، `.smd` تبدیلی، لکھنے کے بعد واپس پڑھ کر جانچ، چپ کا نام، منسوخ کا بٹن، نقصان دہ آپریشن سے پہلے وارننگ، ہلکی یا گہری تھیم اور بلٹ اِن گائیڈ (F1)۔
+- **کمانڈ لائن `mdrewriter-cli`**: `--json` آؤٹ پٹ، مقررہ ایگزٹ کوڈ، اور لکھنے یا مٹانے کے لیے `--yes` لازمی۔
+- **فرم ویئر 1.1** (GCC اور `make` سے بنتا ہے): S29GL064N کو ایک ہی پاس میں درست لکھتا ہے (1.0 صرف ہر دوسرا لفظ لکھتا تھا)، 8 KiB سیکٹرز میں مٹاتا ہے، زیادہ چپس کے نام بتاتا ہے اور 8 MiB پڑھنے لکھنے کی تیاری کرتا ہے۔
+- **تقریباً 150 خودکار ٹیسٹ**، فلیش چپ ماڈل کے مقابل اصلی فرم ویئر کے ٹیسٹ اور صرف پڑھنے والا بینچ سوٹ۔
+- **ٹولز**: بیک اپ اور جانچ کے ساتھ SWD، فرم ویئر 1.0 سے لکھے کارٹرج کی مرمت، `.deb` پیکیج۔
+- **چھ زبانوں میں دستاویزات** (پرتگالی، انگریزی، روسی، چینی، ہندی اور اردو): یہ README اور مرحلہ وار گائیڈ، ساتھ پروٹوکول، CLI، کارٹرج سپورٹ اور بینچ کے نتائج۔
+- **اصلی یونٹ پر ملی باتیں**: چپ STM32F103xE ہے، USB سے اپ ڈیٹ نہیں ہے، اور KY / FlashKit فلیش کارٹرج میں زیادہ سے زیادہ 2 MiB آتا ہے۔
+- **جو نہیں بدلا**: بورڈ اب بھی V1.0 ہے؛ کئی اضافی چپس صرف PC کے ٹیسٹ میں پاس ہوئی ہیں۔
+
+مکمل فہرست، اس وضاحت کے ساتھ کہ یونٹ پر کیا ٹیسٹ ہوا اور کیا نہیں: [docs/improvements/ur.md](docs/improvements/ur.md)۔
 
 ## ایپلیکیشن انسٹال کرنا
 
