@@ -17,6 +17,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSerialPortInfo>
 #include <QSettings>
@@ -193,14 +194,21 @@ QString MainWindow::askOpenFile(const QString &title, const QString &filter)
     return path;
 }
 
-QString MainWindow::askSaveFile(const QString &title, const QString &filter, const QString &suffix)
+// The dialog opens with `defaultName` filled in. A name typed without an extension gets the one of the
+// chosen filter ("ROM image (*.md)" gives .md), or the one of `defaultName`.
+QString MainWindow::askSaveFile(const QString &title, const QString &filter, const QString &defaultName)
 {
+    QString selectedFilter;
     QString path = m_hooks.saveFile ? m_hooks.saveFile(title, filter)
-                                    : QFileDialog::getSaveFileName(this, title, lastDir(), filter);
+                                    : QFileDialog::getSaveFileName(this, title, QDir(lastDir()).filePath(defaultName), filter,
+                                                                   &selectedFilter);
     if (path.isEmpty())
         return path;
-    if (QFileInfo(path).suffix().isEmpty())
-        path += QLatin1Char('.') + suffix;
+    if (QFileInfo(path).suffix().isEmpty()) {
+        static const QRegularExpression pattern(QStringLiteral("\\*\\.(\\w+)"));
+        const QRegularExpressionMatch m = pattern.match(selectedFilter);
+        path += QLatin1Char('.') + (m.hasMatch() ? m.captured(1) : QFileInfo(defaultName).suffix());
+    }
     rememberDir(path);
     return path;
 }
@@ -321,6 +329,15 @@ void MainWindow::refreshPorts()
     int preferred = -1;
     const auto ports = QSerialPortInfo::availablePorts();
     for (const QSerialPortInfo &info : ports) {
+        // Only USB serial ports: the device is one, and Linux alone lists 32 /dev/ttyS* ports with nothing on them.
+        // Ports without a USB vendor ID (built-in COM1, Bluetooth) are left out.
+        if (!info.hasVendorIdentifier())
+            continue;
+#ifdef Q_OS_MACOS
+        // macOS lists every USB serial device twice: tty.* (dial-in) and cu.* (call-out). The call-out one is the one to open.
+        if (info.portName().startsWith(QLatin1String("tty.")))
+            continue;
+#endif
         QString label = info.portName();
         if (!info.description().isEmpty())
             label += QStringLiteral(" - ") + info.description();
@@ -427,7 +444,9 @@ void MainWindow::detectCartridge()
 void MainWindow::readRom()
 {
     const auto &size = selectedRomSize();
-    const QString path = askSaveFile(tr("Save the ROM as"), tr("ROM files (*.bin *.md *.gen);;All files (*)"), QStringLiteral("bin"));
+    const QString path = askSaveFile(tr("Save the ROM as"),
+                                     tr("ROM image (*.bin);;ROM image (*.md);;ROM image (*.gen);;All files (*)"),
+                                     QStringLiteral("rom.bin"));
     if (path.isEmpty())
         return;
     m_outFile = std::make_unique<QSaveFile>(path);
@@ -446,7 +465,8 @@ void MainWindow::readRom()
 void MainWindow::readSave()
 {
     const auto &size = selectedSramSize();
-    const QString path = askSaveFile(tr("Save the save data as"), tr("Save files (*.srm *.sav);;All files (*)"), QStringLiteral("srm"));
+    const QString path = askSaveFile(tr("Save the save data as"), tr("Save file (*.srm);;Save file (*.sav);;All files (*)"),
+                                     QStringLiteral("save.srm"));
     if (path.isEmpty())
         return;
     m_outFile = std::make_unique<QSaveFile>(path);
@@ -485,6 +505,7 @@ void MainWindow::writeRom()
     }
     for (const QString &info : rom.infos)
         log(Severity::Info, info);
+    logRomHeader(tr("Header of the ROM file:"), rom.data);
     for (const QString &warning : rom.warnings)
         log(Severity::Warning, warning);
 
@@ -662,9 +683,11 @@ void MainWindow::onSessionFinished(DeviceSession::Op op, bool ok, bool cancelled
     }
     if (m_outFile) {
         if (ok) {
-            if (m_outFile->commit())
+            if (m_outFile->commit()) {
                 log(Severity::Success, tr("Saved to \"%1\".").arg(m_outPath));
-            else
+                if (op == DeviceSession::Op::ReadRom)
+                    reportDumpedHeader(m_outPath);
+            } else
                 log(Severity::Error, tr("Could not save \"%1\": %2").arg(m_outPath, m_outFile->errorString()));
         } else {
             m_outFile->cancelWriting();
@@ -677,6 +700,30 @@ void MainWindow::onSessionFinished(DeviceSession::Op op, bool ok, bool cancelled
     m_romBuffer.reset();
     m_romData.clear();
     updateUi();
+}
+
+void MainWindow::logRomHeader(const QString &heading, const QByteArray &image)
+{
+    const QStringList lines = RomImage::describeHeader(image);
+    if (!lines.isEmpty())
+        log(Severity::Info, heading + QStringLiteral("\n  ") + lines.join(QStringLiteral("\n  ")));
+}
+
+// After Read ROM: what the cartridge header says, and whether the read size was large enough.
+void MainWindow::reportDumpedHeader(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return;
+    const QByteArray image = file.read(RomImage::kMaxRomBytes);
+    if (RomImage::describeHeader(image).isEmpty()) {
+        log(Severity::Warning, tr("The data read has no Mega Drive header (no \"SEGA\" at 0x100). The slot may be empty, the "
+                                  "cartridge badly seated or its contacts dirty, or the flash cartridge blank."));
+        return;
+    }
+    logRomHeader(tr("Cartridge header:"), image);
+    for (const QString &warning : RomImage::headerWarnings(image))
+        log(Severity::Warning, warning);
 }
 
 void MainWindow::onProgress(int percent)

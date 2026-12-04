@@ -12,7 +12,7 @@ One dumper that reads and rewrites as many Mega Drive / Genesis cartridge types 
 |------|--------|-------|-----------------|
 | Legacy firmware | `legacy_firmware/` | frozen | `docs/PROTOCOL.md` |
 | Firmware 1.1 (current PCB) | `firmware_1.1/` | released as 1.1.0, host-tested against chip models and run on the first unit with two flash cartridges (2026-11-13) | `docs/NEW_FIRMWARE_SPEC.md`, `_PLAN.md` |
-| Desktop app | `Software/` | GUI and CLI `mdrewriter-cli` done, release 1.3.0 | `docs/CLI.md`, `docs/guide/` |
+| Desktop app | `Software/` | GUI and CLI `mdrewriter-cli` done, release 1.3.1 | `docs/CLI.md`, `docs/guide/` |
 | Bench tests | `tools/hwtest/` | read-only suite written | `docs/HWTEST.md` |
 | KY / FlashKit support | firmware + app tables | analysis done, 19 chips and 4 command sets in the table (`Software/chipdb.cpp`, `firmware_1.1/Core/Src/flashid.c`) | `docs/KY_SUPPORT.md` |
 | Hardware PCB V1.0 | `Hardware/` | reviewed, 4 high, 6 medium, 8 low findings, nothing changed | `docs/HARDWARE_REVIEW.md` |

@@ -73,7 +73,9 @@ private:
     void setStatus();
     bool confirm(const QString &title, const QString &text, const QString &acceptText);
     QString askOpenFile(const QString &title, const QString &filter);
-    QString askSaveFile(const QString &title, const QString &filter, const QString &suffix);
+    QString askSaveFile(const QString &title, const QString &filter, const QString &defaultName);
+    void logRomHeader(const QString &heading, const QByteArray &image);
+    void reportDumpedHeader(const QString &path);
     void rememberDir(const QString &path);
     QString lastDir() const;
     void log(DeviceSession::Severity severity, const QString &text);

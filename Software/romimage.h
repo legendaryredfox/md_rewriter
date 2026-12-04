@@ -37,6 +37,11 @@ QByteArray convertSmd(const QByteArray &file);
 // Header sanity checks on a plain image ("SEGA" at 0x100, ROM end, checksum). Warnings only.
 QStringList headerWarnings(const QByteArray &image);
 
+// The cartridge header fields at 0x100-0x1FF (title, serial, region, declared ROM size, save memory,
+// checksum when it matches), one "Label: value" line each, for the log. Empty when there is no "SEGA"
+// at 0x100. A wrong checksum or a short image is reported by headerWarnings(), not here.
+QStringList describeHeader(const QByteArray &image);
+
 // Checksum the header stores at 0x18E: sum of the 16-bit words from 0x200 to the ROM end.
 quint16 computeChecksum(const QByteArray &image, qint64 endExclusive);
 

@@ -1,7 +1,7 @@
 include(app.pri)
 
 TARGET = MDRewriter
-VERSION = 1.3.0
+VERSION = 1.3.1
 DEFINES += APP_VERSION=\\\"$$VERSION\\\"
 TEMPLATE = app
 
@@ -12,6 +12,9 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 DEFINES += QT_DEPRECATED_WARNINGS
 
 SOURCES += main.cpp
+
+# Window and taskbar icon (Windows also takes md.ico below for the .exe file itself).
+RESOURCES += icon.qrc
 
 # Translations: lrelease runs at build time and the .qm files are embedded (":/i18n").
 # Update the .ts files with:  lupdate MDRewriter.pro   (Qt 6: lupdate -locations relative ...)

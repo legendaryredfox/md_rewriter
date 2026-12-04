@@ -237,6 +237,29 @@ private slots:
         QCOMPARE(w<QProgressBar>("progressBar")->value(), 100);
         QTRY_VERIFY(enabled("readRomButton"));
         QVERIFY(!enabled("cancelButton"));
+        QVERIFY2(logText().contains("no Mega Drive header"), "random data has no \"SEGA\" at 0x100");
+    }
+
+    // After Read ROM the log shows the cartridge header; a name typed without an extension gets .bin.
+    void readRomLogsHeader()
+    {
+        QByteArray rom = randomBytes(0x80000, 7);
+        rom.replace(0x100, 16, "SEGA GENESIS    ");
+        rom.replace(0x150, 48, QByteArray("TEST GAME").leftJustified(48, ' '));
+        rom.replace(0x1A0, 8, QByteArray::fromHex("000000000007FFFF"));
+        rom[0x18E] = 0;
+        rom[0x18F] = 0;
+        m_fw->rom = rom;
+        connectDevice();
+        w<QComboBox>("romSizeCombo")->setCurrentIndex(0);
+        m_nextSave = m_dir.filePath("noext");
+        QTest::mouseClick(w<QPushButton>("readRomButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(logText().contains("Cartridge header:"), 20000);
+        QCOMPARE(readFile(m_dir.filePath("noext.bin")), rom);
+        const QString log = logText();
+        QVERIFY2(log.contains("Title: TEST GAME"), qPrintable(log));
+        QVERIFY(log.contains("ROM size in the header: 512 KiB"));
+        QVERIFY(!log.contains("truncated"));
     }
 
     void cancelReadLeavesNoFile()

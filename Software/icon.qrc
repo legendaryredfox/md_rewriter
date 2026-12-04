@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="mdrewriter.png">linux/mdrewriter.png</file>
+    </qresource>
+</RCC>

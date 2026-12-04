@@ -448,6 +448,53 @@ private slots:
         QVERIFY(RomImage::headerWarnings(truncated).join(' ').contains("truncated"));
     }
 
+    void romImageDescribeHeader()
+    {
+        QByteArray rom = fakeRom(0x100000);
+        rom.replace(0x110, 16, "(C)SEGA 1991.APR");
+        rom.replace(0x120, 48, QByteArray("SONIC THE HEDGEHOG").leftJustified(48, ' '));
+        rom.replace(0x150, 48, QByteArray("SONIC THE      HEDGEHOG").leftJustified(48, ' '));
+        rom.replace(0x180, 14, "GM 00001009-00");
+        rom.replace(0x190, 16, QByteArray("J6").leftJustified(16, ' '));
+        rom.replace(0x1F0, 3, "JUE");
+        // 8 KiB battery-backed save RAM on the odd bytes of 0x200001-0x203FFF
+        // (all of these fields are below 0x200, outside the checksum, so it still matches)
+        rom.replace(0x1B0, 12, QByteArray::fromHex("5241F82000200001" "00203FFF"));
+        const QString text = RomImage::describeHeader(rom).join('\n');
+        QVERIFY2(text.contains("Title: SONIC THE HEDGEHOG"), qPrintable(text));
+        QVERIFY2(!text.contains("Title (Japan)"), "same title in both fields is shown once");
+        QVERIFY(text.contains("System: SEGA MEGA DRIVE"));
+        QVERIFY(text.contains("Copyright: (C)SEGA 1991.APR"));
+        QVERIFY(text.contains("Serial: GM 00001009-00"));
+        QVERIFY(text.contains("Region: Japan, Americas, Europe (JUE)"));
+        QVERIFY(text.contains("Controllers: 3-button pad, 6-button pad"));
+        QVERIFY(text.contains("ROM size in the header: 1 MiB"));
+        QVERIFY2(text.contains("Save memory: 8 KiB on odd bytes, battery-backed"), qPrintable(text));
+        QVERIFY(text.contains("matches the data"));
+
+        QByteArray hexRegion = rom;
+        hexRegion.replace(0x1F0, 3, "4  ");
+        QVERIFY(RomImage::describeHeader(hexRegion).join('\n').contains("Region: Americas (4)"));
+
+        QByteArray noSave = rom;
+        noSave.replace(0x1B0, 2, "  ");
+        QVERIFY(RomImage::describeHeader(noSave).join('\n').contains("Save memory: not declared in the header"));
+
+        QByteArray eeprom = rom;
+        eeprom[0x1B2] = static_cast<char>(0xE8);
+        eeprom[0x1B3] = 0x40;
+        QVERIFY(RomImage::describeHeader(eeprom).join('\n').contains("Save memory: serial EEPROM"));
+
+        QByteArray badSum = rom;
+        badSum[0x300] = static_cast<char>(badSum.at(0x300) ^ 0x55);
+        QVERIFY2(!RomImage::describeHeader(badSum).join('\n').contains("Checksum"), "a mismatch is a headerWarnings() warning");
+
+        QByteArray noSega = rom;
+        noSega.replace(0x100, 4, "XXXX");
+        QVERIFY(RomImage::describeHeader(noSega).isEmpty());
+        QVERIFY(RomImage::describeHeader(QByteArray(0x200, '\xFF')).isEmpty());   // blank flash
+    }
+
     // ---------------------------------------------------------------- ChipDb
 
     void chipDbKnownIds_data()

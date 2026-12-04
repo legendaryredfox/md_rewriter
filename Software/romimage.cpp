@@ -28,7 +28,156 @@ quint16 be16(const QByteArray &d, int at)
     return static_cast<quint16>((static_cast<quint8>(d.at(at)) << 8) | static_cast<quint8>(d.at(at + 1)));
 }
 
+bool hasSega(const QByteArray &image)
+{
+    return image.size() >= kMinRomBytes && (image.mid(0x100, 4) == "SEGA" || image.mid(0x101, 4) == "SEGA");
+}
+
+// Printable ASCII of a header text field, spaces collapsed. Japanese titles are Shift-JIS and cannot be
+// shown this way: `ok` is false when the field has any byte above 0x7E.
+QString headerText(const QByteArray &image, int at, int length, bool *ok = nullptr)
+{
+    QString s;
+    bool ascii = true;
+    for (int i = at; i < at + length; ++i) {
+        const quint8 c = static_cast<quint8>(image.at(i));
+        if (c >= 0x20 && c <= 0x7E)
+            s += QLatin1Char(static_cast<char>(c));
+        else if (c > 0x7E)
+            ascii = false;
+        else
+            s += QLatin1Char(' ');
+    }
+    if (ok)
+        *ok = ascii;
+    return s.simplified();
+}
+
+// 0x1F0: old headers list letters (J Japan, U Americas, E Europe); later ones use one hex digit whose
+// bits are 1 Japan, 2 Asia (50 Hz), 4 Americas, 8 Europe.
+QString regionText(const QByteArray &image)
+{
+    const QString raw = headerText(image, 0x1F0, 3);
+    QStringList names;
+    if (raw.contains(QLatin1Char('J')))
+        names << QCoreApplication::translate("RomImage", "Japan");
+    if (raw.contains(QLatin1Char('U')))
+        names << QCoreApplication::translate("RomImage", "Americas");
+    if (raw.contains(QLatin1Char('E')))
+        names << QCoreApplication::translate("RomImage", "Europe");
+    if (names.isEmpty() && raw.size() == 1) {
+        bool hex = false;
+        const int bits = raw.toInt(&hex, 16);
+        if (hex) {
+            if (bits & 1)
+                names << QCoreApplication::translate("RomImage", "Japan");
+            if (bits & 2)
+                names << QCoreApplication::translate("RomImage", "Asia (50 Hz)");
+            if (bits & 4)
+                names << QCoreApplication::translate("RomImage", "Americas");
+            if (bits & 8)
+                names << QCoreApplication::translate("RomImage", "Europe");
+        }
+    }
+    if (names.isEmpty())
+        return raw;
+    return names.join(QStringLiteral(", ")) + QStringLiteral(" (") + raw + QLatin1Char(')');
+}
+
+// 0x190: one letter per device the game supports.
+QString devicesText(const QByteArray &image)
+{
+    const QString raw = headerText(image, 0x190, 16);
+    QStringList names;
+    for (const QChar c : raw) {
+        QString name;
+        switch (c.toLatin1()) {
+        case 'J': name = QCoreApplication::translate("RomImage", "3-button pad"); break;
+        case '6': name = QCoreApplication::translate("RomImage", "6-button pad"); break;
+        case '0': name = QCoreApplication::translate("RomImage", "Master System pad"); break;
+        case '4': name = QCoreApplication::translate("RomImage", "multitap"); break;
+        case 'M': name = QCoreApplication::translate("RomImage", "mouse"); break;
+        case 'K': name = QCoreApplication::translate("RomImage", "keyboard"); break;
+        case 'L': name = QCoreApplication::translate("RomImage", "Activator"); break;
+        case 'G': name = QCoreApplication::translate("RomImage", "light gun"); break;
+        case 'B': name = QCoreApplication::translate("RomImage", "trackball"); break;
+        case 'V': name = QCoreApplication::translate("RomImage", "paddle"); break;
+        case 'A': name = QCoreApplication::translate("RomImage", "analog joystick"); break;
+        case 'T': name = QCoreApplication::translate("RomImage", "tablet"); break;
+        case 'R': name = QCoreApplication::translate("RomImage", "serial port"); break;
+        case 'P': name = QCoreApplication::translate("RomImage", "printer"); break;
+        case 'F': name = QCoreApplication::translate("RomImage", "floppy drive"); break;
+        case 'C': name = QCoreApplication::translate("RomImage", "CD-ROM"); break;
+        default: break;
+        }
+        if (!name.isEmpty() && !names.contains(name))
+            names << name;
+    }
+    return names.join(QStringLiteral(", "));
+}
+
+// 0x1B0: "RA", type, 0x20 (0x40 for a serial EEPROM), start and end address. Type bit 6 = kept by a
+// battery; bits 4-3: 00 every byte, 10 even bytes only, 11 odd bytes only.
+QString saveText(const QByteArray &image)
+{
+    if (image.mid(0x1B0, 2) != "RA")
+        return QCoreApplication::translate("RomImage", "not declared in the header");
+    const quint8 type = static_cast<quint8>(image.at(0x1B2));
+    const quint8 kind = static_cast<quint8>(image.at(0x1B3));
+    if (kind == 0x40)
+        return QCoreApplication::translate("RomImage", "serial EEPROM");
+    const quint32 start = be32(image, 0x1B4);
+    const quint32 end = be32(image, 0x1B8);
+    if (end < start)
+        return QCoreApplication::translate("RomImage", "declared, with an invalid address range");
+    const int lanes = (type >> 3) & 3;
+    const qint64 bytes = lanes >= 2 ? (static_cast<qint64>(end) - start) / 2 + 1 : static_cast<qint64>(end) - start + 1;
+    QString text = humanSize(bytes);
+    if (lanes == 2)
+        text += QCoreApplication::translate("RomImage", " on even bytes");
+    else if (lanes == 3)
+        text += QCoreApplication::translate("RomImage", " on odd bytes");
+    text += (type & 0x40) ? QCoreApplication::translate("RomImage", ", battery-backed")
+                          : QCoreApplication::translate("RomImage", ", not battery-backed");
+    return text;
+}
+
 } // namespace
+
+QStringList describeHeader(const QByteArray &image)
+{
+    QStringList lines;
+    if (!hasSega(image))
+        return lines;
+    const auto line = [&lines](const char *label, const QString &value) {
+        if (!value.isEmpty())
+            lines << QCoreApplication::translate("RomImage", label) + QStringLiteral(": ") + value;
+    };
+    bool domesticAscii = false;
+    const QString domestic = headerText(image, 0x120, 48, &domesticAscii);
+    const QString overseas = headerText(image, 0x150, 48);
+    line(QT_TRANSLATE_NOOP("RomImage", "Title"), overseas.isEmpty() && domesticAscii ? domestic : overseas);
+    if (domesticAscii && !overseas.isEmpty() && domestic.compare(overseas, Qt::CaseInsensitive) != 0)
+        line(QT_TRANSLATE_NOOP("RomImage", "Title (Japan)"), domestic);
+    line(QT_TRANSLATE_NOOP("RomImage", "System"), headerText(image, 0x100, 16));
+    line(QT_TRANSLATE_NOOP("RomImage", "Copyright"), headerText(image, 0x110, 16));
+    line(QT_TRANSLATE_NOOP("RomImage", "Serial"), headerText(image, 0x180, 14));
+    line(QT_TRANSLATE_NOOP("RomImage", "Region"), regionText(image));
+    line(QT_TRANSLATE_NOOP("RomImage", "Controllers"), devicesText(image));
+    const quint32 romEnd = be32(image, 0x1A4);
+    if (romEnd >= 0x1FF)
+        line(QT_TRANSLATE_NOOP("RomImage", "ROM size in the header"), humanSize(static_cast<qint64>(romEnd) + 1));
+    line(QT_TRANSLATE_NOOP("RomImage", "Save memory"), saveText(image));
+    const quint16 stored = be16(image, 0x18E);
+    const qint64 declared = static_cast<qint64>(romEnd) + 1;
+    if (stored == 0)
+        line(QT_TRANSLATE_NOOP("RomImage", "Checksum"), QCoreApplication::translate("RomImage", "not set"));
+    else if (romEnd >= 0x1FF && declared <= image.size() && computeChecksum(image, declared) == stored)
+        line(QT_TRANSLATE_NOOP("RomImage", "Checksum"),
+             QCoreApplication::translate("RomImage", "0x%1, matches the data")
+                 .arg(QString::number(stored, 16).rightJustified(4, QLatin1Char('0')).toUpper()));
+    return lines;
+}
 
 bool looksLikeSmd(const QByteArray &file)
 {
